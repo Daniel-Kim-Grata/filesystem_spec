@@ -26,6 +26,8 @@ Enhancements
 
 Fixes
 
+- Create the input files for the quick-start guide's in-memory ``open()`` examples.
+
 - Honor encoding, error handling and newline options in cached batch text reads,
   closing earlier readers if opening the batch fails.
 

@@ -84,21 +84,26 @@ can run without a remote service or credentials.
     ]
     fs.rm("/remote/output", recursive=True)
 
-The ``open()`` method will return a file-like object which can be passed to any other library that expects
-to work with python files, or used by your own code as you would a normal python file object.
-These will normally be binary-mode only, but may implement internal buffering
-in order to limit the number of reads from a remote source. They respect the use of ``with`` contexts. If
-you have ``pandas`` installed, for example, you can do the following:
+The ``open()`` method returns a file-like object. Some backends buffer reads
+to limit requests to a remote source. Using the in-memory file-system from
+above, create a file and read its first line and last 10 bytes.
 
 .. code-block:: python
 
-    f = fs.open("/remote/path/notes.txt", "rb")
-    lines = f.readline()  # read to first b"\n"
-    f.seek(-10, 2)
-    foot = f.read()  # read last 10 bytes of file
-    f.close()
+    fs.pipe_file("/remote/path/notes.txt", b"First line\nMiddle line\nLast line\n")
+    with fs.open("/remote/path/notes.txt", "rb") as f:
+        assert f.readline() == b"First line\n"
+        f.seek(-10, 2)
+        assert f.read() == b"Last line\n"
+
+If you have ``pandas`` installed, you can pass the file-like object directly
+to ``read_csv()``.
+
+.. code-block:: python
 
     import pandas as pd
+
+    fs.pipe_file("/remote/data/myfile.csv", b"Alice|1\nBob|2\n")
     with fs.open('/remote/data/myfile.csv') as f:
         df = pd.read_csv(f, sep='|', header=None)
 
