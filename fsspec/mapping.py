@@ -29,15 +29,19 @@ class FSMap(MutableMapping):
 
     Examples
     --------
-    >>> fs = FileSystem(**parameters)  # doctest: +SKIP
-    >>> d = FSMap('my-data/path/', fs)  # doctest: +SKIP
-    or, more likely
-    >>> d = fs.get_mapper('my-data/path/')
+    >>> import fsspec
+    >>> fs = fsspec.filesystem("memory", global_store=False, skip_instance_cache=True)
+    >>> mapper = fsspec.FSMap("/my-data", fs)
+    >>> mapper["notes.txt"] = b"Hello World"
+    >>> list(mapper)
+    ['notes.txt']
+    >>> fs.cat("/my-data/notes.txt")
+    b'Hello World'
 
-    >>> d['loc1'] = b'Hello World'  # doctest: +SKIP
-    >>> list(d.keys())  # doctest: +SKIP
-    ['loc1']
-    >>> d['loc1']  # doctest: +SKIP
+    You can also use ``fs.get_mapper()`` to access the same files.
+
+    >>> mapper = fs.get_mapper("/my-data")
+    >>> mapper["notes.txt"]
     b'Hello World'
     """
 
